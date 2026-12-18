@@ -4,4 +4,4 @@ The previews use the app's C draw code and U8g2 fonts with simulated readings. T
 
     python3 source/screenshots/render.py /path/to/u8g2/csrc /tmp/codex-quotas-screens
 
-The two files named `catalog-*` are the 128×64 English screenshots suitable for review.
+The files named `catalog-*` are simulated previews only. The PNG files under `source/flipper/catalog/` are separate, unmodified qFlipper captures.
