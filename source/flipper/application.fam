@@ -3,10 +3,10 @@ App(
     name="Codex Quotas",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="codex_quotas_app",
-    stack_size=2304,
+    stack_size=3072,
     fap_category="Tools",
-    fap_version="1.4",
+    fap_version="1.5",
     fap_author="MrOlim7",
     fap_icon="quota.png",
-    fap_description="Work and Codex usage over USB",
+    fap_description="Shared ChatGPT and Codex quota",
 )

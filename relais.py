@@ -11,7 +11,7 @@ import subprocess
 from threading import Thread
 import time
 
-POLL_SECONDS = 15
+POLL_SECONDS = 30
 MAX_RESET_SECONDS = 864_000
 WINDOWS = (300, 10_080)
 PROBE = b"CQ1?\n"

@@ -1,6 +1,6 @@
-# Codex Quotas 1.3 pour Flipper Zero
+# Codex Quotas 1.5 pour Flipper Zero
 
-Application pour **Momentum mntm-012**, API Flipper **87.1**, avec un relais USB pour Linux Mint. Elle affiche la part restante des quotas généraux **Work et Codex** sur **5 heures** et **7 jours**. Le relais interroge Codex CLI toutes les 15 secondes. Il transmet uniquement les deux pourcentages utilisés et les délais de réinitialisation.
+Application pour le firmware **officiel 1.5.1** ou **Momentum mntm-012**, avec un relais USB pour Linux et un [mode Wi-Fi auto-hébergé](WIFI.md). Elle affiche la part restante des quotas généraux partagés entre **ChatGPT et Codex** sur **5 heures** et **7 jours**. Le relais interroge Codex CLI toutes les 30 secondes. Il transmet uniquement les deux pourcentages utilisés et les délais de réinitialisation. Le texte en mode Instant ne consomme pas le quota partagé. Selon le forfait, le créneau 5 h peut être absent ; l’écran indique alors `--`. [Règles officielles](https://help.openai.com/fr-fr/articles/20001733-bringing-chat-and-work-together-in-chatgpt).
 
 Si le relais est déjà installé, tu peux conserver ton dossier et ton environnement Python. Remplace le fichier `codex_quotas.fap` sur le Flipper. Tu peux également remplacer `relais.py` sur ton PC pour que le terminal affiche les deux valeurs.
 
@@ -12,7 +12,7 @@ Si le relais est déjà installé, tu peux conserver ton dossier et ton environn
 
 ## Mise en route du relais sur Linux Mint
 
-Le relais utilise Python 3 et [Codex CLI](https://learn.chatgpt.com/docs/codex/cli). Si `codex --version` fonctionne déjà dans ton terminal, tu peux réutiliser cette installation. Sinon, installe Codex CLI depuis le guide officiel. Vérifie ensuite la session avec `codex login status`, ou lance `codex login` et connecte-toi avec le compte ChatGPT que tu utilises pour Work et Codex.
+Le relais utilise Python 3 et [Codex CLI](https://learn.chatgpt.com/docs/codex/cli). Si `codex --version` fonctionne déjà dans ton terminal, tu peux réutiliser cette installation. Sinon, installe Codex CLI depuis le guide officiel. Vérifie ensuite la session avec `codex login status`, ou lance `codex login` et connecte-toi avec le compte ChatGPT que tu utilises pour ChatGPT et Codex.
 
 Dans le dossier `Codex-Quotas` extrait du ZIP, exécute une fois ces commandes.
 
@@ -45,7 +45,7 @@ Le relais trouve automatiquement le port USB de l'application. Laisse le termina
 - **Port de données absent**. Avec l'application ouverte, débranche et rebranche le câble. Dans `.venv/bin/python -m serial.tools.list_ports -v`, le Flipper doit aussi présenter une interface USB qui se termine par `:1.2`.
 - **Accès série refusé par Linux**. Vérifie que qFlipper est fermé et que ton utilisateur a accès au port. Sur Linux Mint, tu peux ajouter ton compte au groupe `dialout` avec `sudo usermod -aG dialout "$USER"`, puis fermer et rouvrir ta session.
 - **Erreur lors de la création de l'environnement Python**. Installe `python3-venv` avec `sudo apt install python3-venv`, puis relance les commandes.
-- **API incompatible**. Cette version a été compilée avec le SDK Momentum mntm-012. Vérifie la version du firmware dans les réglages du Flipper si le chargeur refuse le fichier.
+- **API incompatible**. Prends le FAP qui correspond au SDK de ton firmware. Vérifie la version du firmware dans les réglages du Flipper si le chargeur refuse le fichier.
 
 ## Sources et validation
 

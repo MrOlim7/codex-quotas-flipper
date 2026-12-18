@@ -1,45 +1,75 @@
 # Codex Quotas for Flipper Zero
 
-See the remaining and used percentages for the general 5-hour and weekly Work and Codex quotas. The Flipper also displays the time until each reset.
+A small, unofficial app for checking the **shared ChatGPT + Codex allowance** on a Flipper Zero. It shows used and remaining percentages for the 5-hour and weekly windows, plus the time until a reset. If your plan does not have a window, the app shows `--` rather than guessing. Text conversations in Instant aren't included in this shared allowance. [OpenAI's usage guide](https://help.openai.com/en/articles/20001733-bringing-chat-and-work-together-in-chatgpt)
 
-[Instructions en français](LISEZ-MOI.md)
+**Version 1.5 source is here.** Check [the Flipper Apps Catalog](https://lab.flipper.net/apps/codex_quotas) for the version currently available there.
 
-## Requirements
+[Guide USB en français](LISEZ-MOI.md) · [Guide Wi-Fi en français](WIFI.md) · [Wi-Fi guide in English](WIFI-EN.md) · [1.5 release notes](NOTES-1.5.md)
 
-- Flipper Zero with a microSD card and a data-capable USB cable
-- Linux PC with Python 3, internet access and [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) signed in with your ChatGPT account
-- Official Flipper firmware 1.5.1 or Momentum mntm-012 for the corresponding build
+## Choose USB or Wi-Fi
 
-The relay requests quotas through the local Codex App Server and sends only usage percentages and reset countdowns over USB. Your ChatGPT credentials stay on the computer.
+| Mode | What you need | How it works |
+| --- | --- | --- |
+| USB | Flipper Zero, a data cable, and a Linux computer with Python 3 and Codex CLI | The computer reads quotas through the local Codex App Server and sends them over USB. No Devboard needed. |
+| Wi-Fi | Flipper Zero, the official ESP32-S2 Wi-Fi Devboard, and a Linux PC or VM on the same trusted network | You host your own HTTPS relay. The Devboard receives the readings and forwards them over GPIO. No PC cable while in use. |
 
-## Install and run
+Sign in to Codex CLI with the account whose quotas you want to display. The app does not open conversations or run Codex tasks. Your ChatGPT credentials remain on the computer running Codex CLI. The board keeps only its Wi-Fi and relay settings. Keep the HTTPS relay on a trusted LAN: **do not forward its port to the internet**.
 
-Install the firmware-matched build from the Flipper Apps Catalog when available, or build from source. For manual installation, copy the FAP to SD Card → apps → Tools in qFlipper. Close qFlipper, disconnect USB and open Codex Quotas in Apps → Tools. Reconnect USB.
+## Get started over USB
 
-In a terminal at the root of this repository, set up the relay once.
+1. Install the matching FAP from the catalogue when available, or build it from source (see below). For a manual install, copy it with qFlipper to **SD Card → apps → Tools**.
+2. Close qFlipper, disconnect USB, open **Apps → Tools → Codex Quotas**, then reconnect USB.
+3. In the repository root on Linux, run:
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python relais.py --demo
 ```
 
-Start the relay with `.venv/bin/python relais.py`. Use `--demo` for sample data or `--check` to read quotas in the terminal without the Flipper.
+The demo uses fake values. For your own data, run `codex login status` and start `.venv/bin/python relais.py` without `--demo`. Use `--check` to test the account without the Flipper.
+
+## Get started over Wi-Fi
+
+Use the [English](WIFI-EN.md) or [French](WIFI.md) guide to build/flash the official Devboard, create your own certificate and relay token, test HTTPS, and provision the board over USB. No host name, account, certificate, or password is shared between installations. Use `wifi/doctor.py` to distinguish DNS, TLS, token, and relay/Codex issues. The relay caches a reading across clients and makes no Codex calls while unused.
+
+After connecting the board with the Flipper **powered off**, open the app and press **Up**. The Devboard starts connecting when the app asks for a reading. Its status LED normally stays off:
+
+| LED | Meaning |
+| --- | --- |
+| Brief blue | Board started |
+| Brief cyan | Joined Wi-Fi |
+| Quick green | Reading forwarded to the Flipper |
+| Red, about one second | Wi-Fi lost, or unable to join after the initial grace period |
+| Orange | Wi-Fi connected, but repeated relay or clock errors |
+
+Persistent errors are rate-limited per type. To update an existing Codex Quotas Devboard, see the **app-only flash** section in the Wi-Fi guide so the Wi-Fi config partition is left intact.
+
+## Controls
 
 | Button | Action |
 | --- | --- |
-| Left or Right | Switch between remaining and used quotas |
-| OK | Show reset countdowns or return to quotas |
-| Hold OK | Switch English or French |
+| Left or Right | Show remaining or used percentage |
+| OK | Toggle reset countdowns |
+| Hold OK | Switch English/French |
+| Up | Switch USB/Wi-Fi |
+| Down | Ask for a Wi-Fi refresh (the relay can reuse a recent reading) |
 | Back | Exit |
+
+When the relay stops responding, the display keeps the last reading and marks it as old. Reconnect or diagnose the relay instead of interpreting that value as live.
 
 ## Build and test
 
-Install [uFBT](https://github.com/flipperdevices/flipperzero-ufbt) and select the SDK that matches the device. Run `ufbt` from `source/flipper`. The result is in `source/flipper/dist/codex_quotas.fap`.
+- **Flipper FAP**: use [uFBT](https://github.com/flipperdevices/flipperzero-ufbt) with the SDK matching your firmware. Run `ufbt` from `source/flipper`. The output is `source/flipper/dist/codex_quotas.fap`.
+- **Official ESP32-S2 Devboard**: install [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html) and run `pio run -d wifi/board`. Flashing steps and file locations are in the Wi-Fi guides.
 
 ```sh
 .venv/bin/python -m unittest discover -s source/tests -v
+c++ -std=c++11 -Wall -Wextra -Werror -I wifi/board/src \
+  source/tests/test_devboard_led.cpp -o /tmp/codex-quotas-test-led
+/tmp/codex-quotas-test-led
 ```
 
-Tests cover USB port detection, the serial handshake, Codex responses, and the C parser. The catalogue images render the application draw code with demo values.
+The automated tests use fake quota readings, real local TLS, a virtual USB serial connection, and the same C frame parser as the Flipper. The LED state logic is tested separately.
 
-Unofficial community app. [GPL-3.0](LICENSE).
+[GPL-3.0](LICENSE).
